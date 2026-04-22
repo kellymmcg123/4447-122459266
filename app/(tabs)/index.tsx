@@ -1,6 +1,6 @@
 import { View, Text, FlatList, TouchableOpacity, StyleSheet } from 'react-native';
-import { useEffect, useState } from 'react';
-import { useRouter } from 'expo-router';
+import { useCallback, useState } from 'react';
+import { useRouter, useFocusEffect } from 'expo-router';
 import { db } from '../../db/client';
 import { trips as tripsTable, activities, categories } from '../../db/schema';
 import { eq } from 'drizzle-orm';
@@ -8,7 +8,7 @@ import { useTripContext } from '../../context/TripContext';
 import { useTheme } from '../../context/ThemeContext';
 import { format, differenceInDays, parseISO, isAfter, isBefore, startOfDay } from 'date-fns';
 
-// ── Countdown label ───────────────────────────────────────
+
 function getTripStatus(startDate: string, endDate: string): { label: string; color: string } {
   const today = startOfDay(new Date());
   const start = parseISO(startDate);
@@ -23,14 +23,14 @@ function getTripStatus(startDate: string, endDate: string): { label: string; col
     if (days === 1) return { label: '✈️ Starts tomorrow', color: '#E67E22' };
     return { label: `📅 Starts in ${days} days`, color: '#2E86C1' };
   }
-  // Currently on trip
+  
   const daysLeft = differenceInDays(end, today);
   if (daysLeft === 0) return { label: '⏰ Ends today!', color: '#E74C3C' };
   if (daysLeft === 1) return { label: '🌅 Ends tomorrow', color: '#E74C3C' };
   return { label: `🗓 ${daysLeft} days left`, color: '#8E44AD' };
 }
 
-// ── Inline mini progress bar ──────────────────────────────
+
 function MiniProgress({ pct, color }: { pct: number; color: string }) {
   return (
     <View style={prog.track}>
@@ -49,25 +49,21 @@ export default function TripsScreen() {
   const router     = useRouter();
   const { colors } = useTheme();
 
-  // Activity completion counts per trip
+
   const [completionMap, setCompletionMap] = useState<Record<number, { done: number; total: number }>>({});
 
-  useEffect(() => {
-    (async () => {
-      try {
-        const acts = await db.select().from(activities);
-        const map: Record<number, { done: number; total: number }> = {};
-        for (const a of acts) {
-          if (!map[a.tripId]) map[a.tripId] = { done: 0, total: 0 };
-          map[a.tripId].total++;
-          if (a.completed === 1) map[a.tripId].done++;
-        }
-        setCompletionMap(map);
-      } catch (err) {
-        console.log('DB CHECK ERROR:', err);
-      }
-    })();
-  }, [trips]);
+  useFocusEffect(useCallback(() => {
+  (async () => {
+    const acts = await db.select().from(activities);
+    const map: Record<number, { done: number; total: number }> = {};
+    for (const a of acts) {
+      if (!map[a.tripId]) map[a.tripId] = { done: 0, total: 0 };
+      map[a.tripId].total++;
+      if (a.completed === 1) map[a.tripId].done++;
+    }
+    setCompletionMap(map);
+  })();
+}, [trips]));
 
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
@@ -95,12 +91,10 @@ export default function TripsScreen() {
                 onPress={() => router.push(`/trip/${item.id}`)}
                 accessibilityLabel={`Open trip ${item.name}`}
               >
-                {/* Trip name */}
                 <Text style={[styles.tripName, { color: colors.text }]}>
                   ✈️  {item.name}
                 </Text>
 
-                {/* Destination & dates */}
                 <Text style={{ color: colors.subtext, marginBottom: 2 }}>
                   📍 {item.destination}
                 </Text>
@@ -109,12 +103,10 @@ export default function TripsScreen() {
                   {format(new Date(item.endDate), 'dd MMM yyyy')}
                 </Text>
 
-                {/* Countdown badge */}
                 <View style={[styles.statusBadge, { backgroundColor: status.color + '22' }]}>
                   <Text style={[styles.statusText, { color: status.color }]}>{status.label}</Text>
                 </View>
 
-                {/* Completion progress */}
                 {completion.total > 0 && (
                   <View style={styles.completionRow}>
                     <MiniProgress pct={pct} color={pct === 1 ? '#27AE60' : colors.accent} />

@@ -1,9 +1,9 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo, useCallback } from 'react';
 import {
   View, Text, FlatList, TouchableOpacity,
   StyleSheet, TextInput, ScrollView, Modal
 } from 'react-native';
-import { useLocalSearchParams, useRouter } from 'expo-router';
+import { useLocalSearchParams, useFocusEffect, useRouter } from 'expo-router';
 import { db } from '../../../db/client';
 import { activities, categories } from '../../../db/schema';
 import { eq } from 'drizzle-orm';
@@ -32,7 +32,6 @@ function formatDateHeading(iso: string): string {
   catch { return iso.slice(0, 10); }
 }
 
-// Group activities by date
 function groupByDate(acts: any[]): { date: string; items: any[] }[] {
   const map = new Map<string, any[]>();
   for (const a of acts) {
@@ -71,7 +70,7 @@ export default function TripDetailScreen() {
     setCatList(cats);
   };
 
-  useEffect(() => { reload(); }, [id]);
+  useFocusEffect(useCallback(() => { reload(); }, [id]));
 
   const deleteActivity = async (actId: number) => {
     await db.delete(activities).where(eq(activities.id, actId));
@@ -104,7 +103,6 @@ export default function TripDetailScreen() {
 
   const getCatForActivity = (catId: number) => catList.find(c => c.id === catId);
 
-  // Flatten grouped data for FlatList: date headers + activity items
   const flatData = useMemo(() => {
     const result: any[] = [];
     for (const group of grouped) {
@@ -119,7 +117,6 @@ export default function TripDetailScreen() {
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
 
-      {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Activities</Text>
         <View style={styles.headerBtns}>
@@ -140,7 +137,6 @@ export default function TripDetailScreen() {
         </View>
       </View>
 
-      {/* Search bar */}
       <View style={styles.searchRow}>
         <TextInput
           style={[styles.searchInput, { backgroundColor: colors.card,
@@ -165,7 +161,6 @@ export default function TripDetailScreen() {
         </TouchableOpacity>
       </View>
 
-      {/* Active filter chips */}
       {hasActiveFilters && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
           {filterCatId && (
@@ -190,7 +185,6 @@ export default function TripDetailScreen() {
         </Text>
       )}
 
-      {/* Timeline list */}
       <FlatList
         data={flatData}
         keyExtractor={(item, index) =>
@@ -222,19 +216,16 @@ export default function TripDetailScreen() {
             );
           }
 
-          // Activity item
           const cat      = getCatForActivity(item.categoryId);
           const duration = calcDuration(item.startTime, item.endTime);
           const startT   = formatTime(item.startTime);
           const endT     = formatTime(item.endTime);
 
-          // Check if this is the last item in its date group
           const nextItem = flatData[index + 1];
           const isLastInGroup = !nextItem || nextItem.type === 'header';
 
           return (
             <View style={styles.timelineRow}>
-              {/* Timeline spine */}
               <View style={styles.timelineSpine}>
                 <View style={[styles.timelineDot, { backgroundColor: cat?.color ?? colors.accent }]} />
                 {!isLastInGroup && (
@@ -242,7 +233,6 @@ export default function TripDetailScreen() {
                 )}
               </View>
 
-              {/* Card */}
               <TouchableOpacity
                 style={[styles.card, { backgroundColor: colors.card }]}
                 onPress={() => router.push(`/trip/${id}/activity/${item.id}/edit`)}
@@ -272,7 +262,6 @@ export default function TripDetailScreen() {
         }}
       />
 
-      {/* FAB */}
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: colors.accent }]}
         onPress={() => router.push(`/trip/${id}/activity/add`)}
@@ -281,7 +270,6 @@ export default function TripDetailScreen() {
         <Text style={styles.fabText}>+</Text>
       </TouchableOpacity>
 
-      {/* Filter modal */}
       <Modal visible={showFilters} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, { backgroundColor: colors.background }]}>
