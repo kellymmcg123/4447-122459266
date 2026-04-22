@@ -22,14 +22,36 @@ function calcDuration(start: string, end: string): string {
   } catch { return ''; }
 }
 
-function formatDisplay(iso: string): string {
-  try { return format(parseISO(iso), 'dd MMM HH:mm'); }
-  catch { return iso; }
+function formatTime(iso: string): string {
+  try { return format(parseISO(iso), 'HH:mm'); }
+  catch { return ''; }
+}
+
+function formatDateHeading(iso: string): string {
+  try { return format(parseISO(iso), 'EEEE, dd MMM yyyy'); }
+  catch { return iso.slice(0, 10); }
+}
+
+// Group activities by date
+function groupByDate(acts: any[]): { date: string; items: any[] }[] {
+  const map = new Map<string, any[]>();
+  for (const a of acts) {
+    const date = a.startTime ? a.startTime.slice(0, 10) : 'Unknown';
+    if (!map.has(date)) map.set(date, []);
+    map.get(date)!.push(a);
+  }
+  // Sort groups by date, sort items within group by startTime
+  return Array.from(map.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([date, items]) => ({
+      date,
+      items: items.sort((a, b) => a.startTime?.localeCompare(b.startTime ?? '') ?? 0),
+    }));
 }
 
 export default function TripDetailScreen() {
-  const { id }  = useLocalSearchParams<{ id: string }>();
-  const router  = useRouter();
+  const { id }     = useLocalSearchParams<{ id: string }>();
+  const router     = useRouter();
   const { colors } = useTheme();
 
   const [actList, setActList] = useState<any[]>([]);
@@ -70,6 +92,8 @@ export default function TripDetailScreen() {
     });
   }, [actList, search, filterCatId, filterFrom, filterTo]);
 
+  const grouped = useMemo(() => groupByDate(filtered), [filtered]);
+
   const hasActiveFilters = filterCatId !== null || filterFrom !== '' || filterTo !== '';
 
   const clearFilters = () => {
@@ -80,9 +104,22 @@ export default function TripDetailScreen() {
 
   const getCatForActivity = (catId: number) => catList.find(c => c.id === catId);
 
+  // Flatten grouped data for FlatList: date headers + activity items
+  const flatData = useMemo(() => {
+    const result: any[] = [];
+    for (const group of grouped) {
+      result.push({ type: 'header', date: group.date });
+      for (const item of group.items) {
+        result.push({ type: 'activity', ...item });
+      }
+    }
+    return result;
+  }, [grouped]);
+
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
 
+      {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: colors.text }]}>Activities</Text>
         <View style={styles.headerBtns}>
@@ -103,9 +140,11 @@ export default function TripDetailScreen() {
         </View>
       </View>
 
+      {/* Search bar */}
       <View style={styles.searchRow}>
         <TextInput
-          style={[styles.searchInput, { backgroundColor: colors.card, borderColor: colors.border, color: colors.text }]}
+          style={[styles.searchInput, { backgroundColor: colors.card,
+            borderColor: colors.border, color: colors.text }]}
           placeholder="🔍  Search activities..."
           placeholderTextColor={colors.subtext}
           value={search}
@@ -126,6 +165,7 @@ export default function TripDetailScreen() {
         </TouchableOpacity>
       </View>
 
+      {/* Active filter chips */}
       {hasActiveFilters && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipRow}>
           {filterCatId && (
@@ -150,9 +190,13 @@ export default function TripDetailScreen() {
         </Text>
       )}
 
+      {/* Timeline list */}
       <FlatList
-        data={filtered}
-        keyExtractor={a => String(a.id)}
+        data={flatData}
+        keyExtractor={(item, index) =>
+          item.type === 'header' ? `header-${item.date}` : `activity-${item.id}`
+        }
+        contentContainerStyle={{ paddingBottom: 80 }}
         ListEmptyComponent={
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>{search || hasActiveFilters ? '🔍' : '🌟'}</Text>
@@ -163,36 +207,72 @@ export default function TripDetailScreen() {
             </Text>
           </View>
         }
-        renderItem={({ item }) => {
+        renderItem={({ item, index }) => {
+          // Date heading
+          if (item.type === 'header') {
+            return (
+              <View style={styles.dateHeader}>
+                <View style={[styles.dateHeaderLine, { backgroundColor: colors.border }]} />
+                <View style={[styles.dateHeaderBadge, { backgroundColor: colors.primary }]}>
+                  <Text style={styles.dateHeaderText}>
+                    {formatDateHeading(item.date)}
+                  </Text>
+                </View>
+              </View>
+            );
+          }
+
+          // Activity item
           const cat      = getCatForActivity(item.categoryId);
           const duration = calcDuration(item.startTime, item.endTime);
-          const startFmt = formatDisplay(item.startTime);
-          const endFmt   = formatDisplay(item.endTime);
+          const startT   = formatTime(item.startTime);
+          const endT     = formatTime(item.endTime);
+
+          // Check if this is the last item in its date group
+          const nextItem = flatData[index + 1];
+          const isLastInGroup = !nextItem || nextItem.type === 'header';
+
           return (
-            <TouchableOpacity
-              style={[styles.card, { backgroundColor: colors.card }]}
-              onPress={() => router.push(`/trip/${id}/activity/${item.id}/edit`)}
-              onLongPress={() => deleteActivity(item.id)}
-              accessibilityLabel={`Activity: ${item.title}`}
-            >
-              <View style={styles.cardTop}>
-                <Text style={[styles.actTitle, { color: colors.text }]}>
-                  {item.completed === 1 ? '✅' : '⏳'} {item.title}
-                </Text>
-                {cat && (
-                  <View style={[styles.catBadge, { backgroundColor: cat.color }]}>
-                    <Text style={styles.catBadgeText}>{cat.icon} {cat.name}</Text>
-                  </View>
+            <View style={styles.timelineRow}>
+              {/* Timeline spine */}
+              <View style={styles.timelineSpine}>
+                <View style={[styles.timelineDot, { backgroundColor: cat?.color ?? colors.accent }]} />
+                {!isLastInGroup && (
+                  <View style={[styles.timelineLine, { backgroundColor: colors.border }]} />
                 )}
               </View>
-              <Text style={[styles.meta, { color: colors.subtext }]}>🕐 {startFmt} → {endFmt}</Text>
-              {duration ? <Text style={[styles.duration, { color: colors.accent }]}>⏱ {duration}</Text> : null}
-              {item.notes ? <Text style={[styles.notes, { color: colors.subtext }]}>📝 {item.notes}</Text> : null}
-            </TouchableOpacity>
+
+              {/* Card */}
+              <TouchableOpacity
+                style={[styles.card, { backgroundColor: colors.card }]}
+                onPress={() => router.push(`/trip/${id}/activity/${item.id}/edit`)}
+                onLongPress={() => deleteActivity(item.id)}
+                accessibilityLabel={`Activity: ${item.title}`}
+              >
+                <View style={styles.cardTop}>
+                  <Text style={[styles.actTitle, { color: colors.text }]}>
+                    {item.completed === 1 ? '✅' : '⏳'} {item.title}
+                  </Text>
+                  {cat && (
+                    <View style={[styles.catBadge, { backgroundColor: cat.color }]}>
+                      <Text style={styles.catBadgeText}>{cat.icon}</Text>
+                    </View>
+                  )}
+                </View>
+                <Text style={[styles.meta, { color: colors.subtext }]}>
+                  🕐 {startT} → {endT}
+                  {duration ? `  ·  ⏱ ${duration}` : ''}
+                </Text>
+                {item.notes ? (
+                  <Text style={[styles.notes, { color: colors.subtext }]}>📝 {item.notes}</Text>
+                ) : null}
+              </TouchableOpacity>
+            </View>
           );
         }}
       />
 
+      {/* FAB */}
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: colors.accent }]}
         onPress={() => router.push(`/trip/${id}/activity/add`)}
@@ -201,6 +281,7 @@ export default function TripDetailScreen() {
         <Text style={styles.fabText}>+</Text>
       </TouchableOpacity>
 
+      {/* Filter modal */}
       <Modal visible={showFilters} animationType="slide" transparent>
         <View style={styles.modalOverlay}>
           <View style={[styles.modalCard, { backgroundColor: colors.background }]}>
@@ -236,7 +317,8 @@ export default function TripDetailScreen() {
 
             <Text style={[styles.formLabel, { color: colors.subtext }]}>Start date from (YYYY-MM-DD)</Text>
             <TextInput
-              style={[styles.dateInput, { backgroundColor: colors.card, borderColor: colors.border, color: colors.text }]}
+              style={[styles.dateInput, { backgroundColor: colors.card,
+                borderColor: colors.border, color: colors.text }]}
               placeholder="e.g. 2025-06-01"
               placeholderTextColor={colors.subtext}
               value={filterFrom}
@@ -246,7 +328,8 @@ export default function TripDetailScreen() {
 
             <Text style={[styles.formLabel, { color: colors.subtext }]}>Start date to (YYYY-MM-DD)</Text>
             <TextInput
-              style={[styles.dateInput, { backgroundColor: colors.card, borderColor: colors.border, color: colors.text }]}
+              style={[styles.dateInput, { backgroundColor: colors.card,
+                borderColor: colors.border, color: colors.text }]}
               placeholder="e.g. 2025-06-14"
               placeholderTextColor={colors.subtext}
               value={filterTo}
@@ -302,15 +385,31 @@ const styles = StyleSheet.create({
   emptyContainer:      { alignItems: 'center', marginTop: 60 },
   emptyIcon:           { fontSize: 40, marginBottom: 8 },
   empty:               { textAlign: 'center', fontSize: 15 },
-  card:                { borderRadius: 10, padding: 14, marginBottom: 10 },
+
+  // Date heading
+  dateHeader:          { marginBottom: 8, marginTop: 4 },
+  dateHeaderLine:      { height: 1, marginBottom: -10 },
+  dateHeaderBadge:     { alignSelf: 'flex-start', borderRadius: 8,
+                         paddingHorizontal: 10, paddingVertical: 4, marginLeft: 32 },
+  dateHeaderText:      { color: '#fff', fontSize: 12, fontWeight: '700' },
+
+  // Timeline
+  timelineRow:         { flexDirection: 'row', marginBottom: 4 },
+  timelineSpine:       { width: 32, alignItems: 'center' },
+  timelineDot:         { width: 12, height: 12, borderRadius: 6, marginTop: 14, zIndex: 1 },
+  timelineLine:        { width: 2, flex: 1, marginTop: 2 },
+
+  // Card
+  card:                { flex: 1, borderRadius: 10, padding: 12, marginBottom: 8 },
   cardTop:             { flexDirection: 'row', justifyContent: 'space-between',
-                         alignItems: 'flex-start', marginBottom: 6 },
-  actTitle:            { fontSize: 16, fontWeight: '600', flex: 1, marginRight: 8 },
-  catBadge:            { borderRadius: 12, paddingHorizontal: 8, paddingVertical: 3 },
-  catBadgeText:        { color: '#fff', fontSize: 11, fontWeight: '600' },
-  meta:                { fontSize: 13, marginBottom: 2 },
-  duration:            { fontSize: 12, fontWeight: '600', marginBottom: 2 },
-  notes:               { fontSize: 12, fontStyle: 'italic' },
+                         alignItems: 'flex-start', marginBottom: 4 },
+  actTitle:            { fontSize: 15, fontWeight: '600', flex: 1, marginRight: 8 },
+  catBadge:            { borderRadius: 10, width: 28, height: 28,
+                         justifyContent: 'center', alignItems: 'center' },
+  catBadgeText:        { fontSize: 14 },
+  meta:                { fontSize: 12, marginBottom: 2 },
+  notes:               { fontSize: 11, fontStyle: 'italic', marginTop: 2 },
+
   fab:                 { position: 'absolute', right: 20, bottom: 20,
                          width: 56, height: 56, borderRadius: 28,
                          justifyContent: 'center', alignItems: 'center', elevation: 4 },
