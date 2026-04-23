@@ -53,10 +53,11 @@ export async function seedIfEmpty() {
   const insertedCats = await db.select().from(categories);
   const cat = Object.fromEntries(insertedCats.map(c => [c.name, c.id]));
   const sight    = cat['Sightseeing'];
-  const outdoor  = cat['Outdoor'];
+  const relax    = cat['Relaxation'];
+  const outdoor  = cat['Outdoor/Sport'];
   const food     = cat['Food & Drink'];
   const transport = cat['Transport'];
-  const relax    = cat['Relaxation'];
+  
 
   // Trips
   await db.insert(trips).values([
@@ -164,28 +165,28 @@ export async function seedIfEmpty() {
   // Activities for London 
   await db.insert(activities).values([
     { tripId: london.id, categoryId: sight,   title: 'Tower of London',
-      startTime: dt(-7, '09:30'), endTime: dtFuture(2, '12:30'),
+      startTime: dtFuture(2, '09:30'), endTime: dtFuture(2, '12:30'),
       count: 1, completed: 0, notes: 'Book tickets in advance', createdAt: now },
     { tripId: london.id, categoryId: food,    title: 'Borough Market food tour',
-      startTime: dt(-7, '13:00'), endTime: dtFuture(2, '15:00'),
+      startTime: dtFuture(2, '13:00'), endTime: dtFuture(2, '15:00'),
       count: 1, completed: 0, notes: '', createdAt: now },
     { tripId: london.id, categoryId: outdoor, title: 'Hyde Park walk',
-      startTime: dt(-6, '10:00'), endTime: dtFuture(3, '11:30'),
+      startTime: dtFuture(3, '10:00'), endTime: dtFuture(3, '11:30'),
       count: 1, completed: 0, notes: '', createdAt: now },
     { tripId: london.id, categoryId: sight,   title: 'Tate Modern',
-      startTime: dt(-6, '13:00'), endTime: dtFuture(3, '15:30'),
+      startTime: dtFuture(3, '13:00'), endTime: dtFuture(3, '15:30'),
       count: 1, completed: 0, notes: 'Free entry', createdAt: now },
     { tripId: london.id, categoryId: relax,   title: 'Thames river cruise',
-      startTime: dt(-5, '14:00'), endTime: dtFuture(4, '15:30'),
+      startTime: dtFuture(4, '14:00'), endTime: dtFuture(4, '15:30'),
       count: 1, completed: 0, notes: '', createdAt: now },
     { tripId: london.id, categoryId: sight,   title: 'West End show',
-      startTime: dt(-5, '19:30'), endTime: dtFuture(4, '22:00'),
+      startTime: dtFuture(4, '19:30'), endTime: dtFuture(4, '22:00'),
       count: 1, completed: 0, notes: 'Get tickets early', createdAt: now },
     { tripId: london.id, categoryId: outdoor, title: 'Notting Hill explore',
-      startTime: dt(-4, '11:00'), endTime: dtFuture(5, '12:15'),
+      startTime: dtFuture(5, '11:00'), endTime: dtFuture(5, '12:15'),
       count: 1, completed: 0, notes: '', createdAt: now },
     { tripId: london.id, categoryId: food,    title: 'Afternoon tea',
-      startTime: dt(-4, '14:00'), endTime: dtFuture(5, '15:30'),
+      startTime: dtFuture(5, '14:00'), endTime: dtFuture(5, '15:30'),
       count: 1, completed: 0, notes: '', createdAt: now },
   ]);
 

@@ -1,7 +1,7 @@
 import { drizzle } from 'drizzle-orm/expo-sqlite';
 import { openDatabaseSync } from 'expo-sqlite';
 
-const sqlite = openDatabaseSync('ho1iplan.db');
+const sqlite = openDatabaseSync('ho1ip1an.db');
 
 
 sqlite.execSync(`
