@@ -5,6 +5,7 @@ import { useAuth } from '../../context/AuthContext';
 import { useTheme } from '../../context/ThemeContext';
 import FormField from '../../components/FormField';
 
+
 export default function LoginScreen() {
   const [email, setEmail]       = useState('');
   const [password, setPassword] = useState('');
@@ -21,10 +22,12 @@ export default function LoginScreen() {
     }
     setLoading(true);
     setError('');
+    // This logs the user in if they put in the right email and password
     const success = await login(email.trim(), password);
     setLoading(false);
+    // This will show a message to the user that they put in the wrong email or password
     if (!success) {
-      setError('Invalid email or password. Please try again.');
+      setError('Incorrect email or password. Please try again.');
     }
   };
 
@@ -33,6 +36,7 @@ export default function LoginScreen() {
       contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
     >
+      {/* This makes the login page look a bit more appealing by adding a plane emoji as the icon and having the Holiplan name underneath */}
       <View style={styles.header}>
         <Text style={styles.logo}>✈️</Text>
         <Text style={[styles.title, { color: colors.primary }]}>Holiplan</Text>
@@ -57,7 +61,7 @@ export default function LoginScreen() {
           secureTextEntry
           testID="password-input"
         />
-
+      {/* This is for the sign in button */}
         <TouchableOpacity
           style={[styles.btn, { backgroundColor: colors.primary }, loading && styles.btnDisabled]}
           onPress={handleLogin}
@@ -69,7 +73,7 @@ export default function LoginScreen() {
             : <Text style={styles.btnText}>Sign In</Text>
           }
         </TouchableOpacity>
-
+        {/* This is for the register button */}
         <TouchableOpacity
           style={styles.linkBtn}
           onPress={() => router.push('/(auth)/register')}
@@ -92,8 +96,8 @@ const styles = StyleSheet.create({
   title:       { fontSize: 28, fontWeight: '800', letterSpacing: 0.5 },
   subtitle:    { fontSize: 15, marginTop: 4 },
   form:        { borderRadius: 16, padding: 24,
-                 shadowColor: '#000', shadowOpacity: 0.08, shadowRadius: 12, elevation: 3 },
-  error:       { backgroundColor: '#FEE2E2', color: '#B91C1C', borderRadius: 8,
+                 shadowColor: '#040404', shadowOpacity: 0.08, shadowRadius: 12, elevation: 3 },
+  error:       { backgroundColor: '#fdfafa', color: '#fd0606', borderRadius: 8,
                  padding: 10, marginBottom: 16, fontSize: 14 },
   btn:         { borderRadius: 10, padding: 15, alignItems: 'center', marginTop: 8 },
   btnDisabled: { opacity: 0.6 },

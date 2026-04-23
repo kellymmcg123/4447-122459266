@@ -39,7 +39,7 @@ function groupByDate(acts: any[]): { date: string; items: any[] }[] {
     if (!map.has(date)) map.set(date, []);
     map.get(date)!.push(a);
   }
-  // Sort groups by date, sort items within group by startTime
+  // This sort groups by date and sorts items within the group by startTime
   return Array.from(map.entries())
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([date, items]) => ({
@@ -77,6 +77,7 @@ export default function TripDetailScreen() {
     await reload();
   };
 
+  // This allows the user to filter activities
   const filtered = useMemo(() => {
     return actList.filter(a => {
       if (search.trim()) {
@@ -125,8 +126,10 @@ export default function TripDetailScreen() {
             accessibilityLabel="View targets"
             style={[styles.editBtn, { backgroundColor: colors.card }]}
           >
+            {/* This button redirects the user to the targets page */}
             <Text style={[styles.editBtnText, { color: colors.accent }]}>🎯 Targets</Text>
           </TouchableOpacity>
+          {/* This allows the user to edit a trip */}
           <TouchableOpacity
             onPress={() => router.push(`/trip/${id}/edit`)}
             accessibilityLabel="Edit trip"
@@ -141,7 +144,7 @@ export default function TripDetailScreen() {
         <TextInput
           style={[styles.searchInput, { backgroundColor: colors.card,
             borderColor: colors.border, color: colors.text }]}
-          placeholder="🔍  Search activities..."
+          placeholder="Search activities"
           placeholderTextColor={colors.subtext}
           value={search}
           onChangeText={setSearch}
@@ -156,7 +159,7 @@ export default function TripDetailScreen() {
         >
           <Text style={[styles.filterBtnText, { color: colors.subtext },
             hasActiveFilters && { color: '#fff' }]}>
-            {hasActiveFilters ? '⚙️ Filtered' : '⚙️ Filter'}
+            {hasActiveFilters ? 'Filtered' : 'Filter'}
           </Text>
         </TouchableOpacity>
       </View>
@@ -185,9 +188,10 @@ export default function TripDetailScreen() {
         </Text>
       )}
 
+      {/* This allows the user to search activities */}
       <FlatList
         data={flatData}
-        keyExtractor={(item, index) =>
+        keyExtractor={(item) =>
           item.type === 'header' ? `header-${item.date}` : `activity-${item.id}`
         }
         contentContainerStyle={{ paddingBottom: 80 }}
@@ -202,7 +206,6 @@ export default function TripDetailScreen() {
           </View>
         }
         renderItem={({ item, index }) => {
-          // Date heading
           if (item.type === 'header') {
             return (
               <View style={styles.dateHeader}>
@@ -232,13 +235,14 @@ export default function TripDetailScreen() {
                   <View style={[styles.timelineLine, { backgroundColor: colors.border }]} />
                 )}
               </View>
-
+              {/* This shows the title of the activity */}
               <TouchableOpacity
                 style={[styles.card, { backgroundColor: colors.card }]}
                 onPress={() => router.push(`/trip/${id}/activity/${item.id}/edit`)}
                 onLongPress={() => deleteActivity(item.id)}
                 accessibilityLabel={`Activity: ${item.title}`}
               >
+                {/* This shows if it has been completed or not */}
                 <View style={styles.cardTop}>
                   <Text style={[styles.actTitle, { color: colors.text }]}>
                     {item.completed === 1 ? '✅' : '⏳'} {item.title}
@@ -249,10 +253,12 @@ export default function TripDetailScreen() {
                     </View>
                   )}
                 </View>
+                {/* This shows the start and end time and total duration  */}
                 <Text style={[styles.meta, { color: colors.subtext }]}>
                   🕐 {startT} → {endT}
                   {duration ? `  ·  ⏱ ${duration}` : ''}
                 </Text>
+                {/* This shows the notes that were added */}
                 {item.notes ? (
                   <Text style={[styles.notes, { color: colors.subtext }]}>📝 {item.notes}</Text>
                 ) : null}
@@ -262,6 +268,7 @@ export default function TripDetailScreen() {
         }}
       />
 
+      {/* This allows the user to add a new activity */}
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: colors.accent }]}
         onPress={() => router.push(`/trip/${id}/activity/add`)}

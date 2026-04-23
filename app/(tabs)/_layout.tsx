@@ -5,6 +5,8 @@ import { useTheme } from '../../context/ThemeContext';
 export default function TabsLayout() {
   const { colors } = useTheme();
 
+
+  // This is for the navigation at the bottom of the page to go between the trips, insights and profile pages
   return (
     <Tabs
       screenOptions={{

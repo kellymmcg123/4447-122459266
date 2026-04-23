@@ -13,6 +13,7 @@ type AuthContextType = {
   deleteAccount: () => Promise<void>;
 };
 
+
 export const AuthContext = createContext<AuthContextType | null>(null);
 
 function hashPassword(pw: string) {

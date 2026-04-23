@@ -139,7 +139,7 @@ export default function TargetsScreen() {
         const exceeded         = actual > t.targetValue;
         const unmet            = actual < t.targetValue;
         const remaining        = Math.max(t.targetValue - actual, 0);
-        const color            = exceeded ? '#27AE60' : unmet ? '#2E86C1' : '#F39C12';
+        const color            = exceeded ? '#1ed369' : unmet ? '#2E86C1' : '#F39C12';
         const actualDisplay    = isDuration ? formatMins(actual)        : String(actual);
         const targetDisplay    = isDuration ? formatMins(t.targetValue) : String(t.targetValue);
         const remainingDisplay = isDuration ? formatMins(remaining)     : String(remaining);
@@ -158,7 +158,7 @@ export default function TargetsScreen() {
                   {t.metric.charAt(0).toUpperCase() + t.metric.slice(1)}
                 </Text>
                 <Text style={[styles.cardCategory, { color: colors.subtext }]}>
-                  📂 {getCatName(t.categoryId)}
+                  {getCatName(t.categoryId)}
                 </Text>
               </View>
               <TouchableOpacity onPress={() => deleteTarget(t.id)}
@@ -223,7 +223,7 @@ export default function TargetsScreen() {
                   onPress={() => setMetric(m)} accessibilityLabel={`Set metric to ${m}`}>
                   <Text style={[styles.segmentText, { color: colors.text },
                     metric === m && styles.segmentTextActive]}>
-                    {m === 'duration' ? '⏱ Duration' : '🔢 Count'}
+                    {m === 'duration' ? '⏱ Duration' : 'Count'}
                   </Text>
                 </TouchableOpacity>
               ))}
@@ -299,7 +299,7 @@ const styles = StyleSheet.create({
   emptyText:          { fontSize: 18, fontWeight: '600' },
   emptySubtext:       { fontSize: 14, marginTop: 4, textAlign: 'center' },
   card:               { borderRadius: 14, padding: 16, marginBottom: 14, borderWidth: 1 },
-  cardExceeded:       { borderColor: '#27AE60', borderWidth: 2 },
+  cardExceeded:       { borderColor: '#1ed369', borderWidth: 2 },
   cardUnmet:          { borderColor: '#E74C3C', borderWidth: 1 },
   cardHeader:         { flexDirection: 'row', justifyContent: 'space-between',
                         alignItems: 'flex-start', marginBottom: 4 },

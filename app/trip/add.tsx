@@ -21,10 +21,12 @@ export default function AddTripScreen() {
   const router                 = useRouter();
 
   const save = async () => {
+    // This shows an error if the user doesn't put in all three name, destination and dates
     if (!name.trim() || !destination.trim() || !startDate || !endDate) {
       setError('Name, destination, and dates are required.');
       return;
     }
+    // This shows and error if the user is not logged in
     if (!userId) {
       setError('You must be logged in to create a trip.');
       return;
@@ -49,11 +51,11 @@ export default function AddTripScreen() {
         value={name} onChangeText={setName} />
       <FormField label='Destination' placeholder='e.g. Rome, Italy'
         value={destination} onChangeText={setDest} />
-      <FormField label='Start date (YYYY-MM-DD)' placeholder='2025-06-01'
+      <FormField label='Start date (YYYY-MM-DD)' placeholder='2026-06-01'
         value={startDate} onChangeText={setStart} />
-      <FormField label='End date (YYYY-MM-DD)' placeholder='2025-06-14'
+      <FormField label='End date (YYYY-MM-DD)' placeholder='2026-06-14'
         value={endDate} onChangeText={setEnd} />
-      <FormField label='Notes (optional)' placeholder='Any notes...'
+      <FormField label='Notes (optional)' placeholder='Any notes'
         value={notes} onChangeText={setNotes} multiline />
       <TouchableOpacity
         style={[styles.btn, { backgroundColor: colors.primary }]}

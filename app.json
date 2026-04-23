@@ -4,6 +4,7 @@
     "slug": "holiplan",
     "scheme": "holiplan",
     "version": "1.0.0",
+    "sdkVersion": "54.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "automatic",
@@ -30,7 +31,6 @@
     "plugins": [
       "expo-sqlite",
       "expo-router",
-      "expo-sharing",
       "expo-font",
       [
         "expo-notifications",

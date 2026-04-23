@@ -6,15 +6,14 @@ import { eq } from 'drizzle-orm';
 import { useTheme } from '../context/ThemeContext';
 
 const PRESET_COLORS = [
-  '#E74C3C', '#E67E22', '#F1C40F', '#27AE60',
-  '#1ABC9C', '#2980B9', '#8E44AD', '#2C3E50',
-  '#E91E63', '#FF5722',
+  '#E74C3C', '#E67E22', '#F1C40F', '#1ed369',
+  '#0af7fb', '#2980B9', '#8E44AD', '#2C3E50',
+  '#eb1177', '#FF5722',
 ];
 
 const PRESET_ICONS = [
   '🏛️', '🥾', '🍽️', '🚗', '🏖️',
-  '🎭', '🛍️', '🏊', '⛷️', '📸',
-  '🎵', '🌿', '🏰', '🚢', '✈️',
+  '🎭', '🛍️', '📸', '🎵', '🌿',
 ];
 
 export default function CategoriesScreen() {
@@ -72,7 +71,7 @@ export default function CategoriesScreen() {
 
   return (
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
-      <Text style={[styles.title, { color: colors.text }]}>Categories 🏷️</Text>
+      <Text style={[styles.title, { color: colors.text }]}>Categories</Text>
 
       <View style={[styles.form, { backgroundColor: colors.card }]}>
         <Text style={[styles.formTitle, { color: colors.primary }]}>

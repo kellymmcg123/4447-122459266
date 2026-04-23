@@ -14,23 +14,28 @@ function getTripStatus(startDate: string, endDate: string): { label: string; col
   const start = parseISO(startDate);
   const end   = parseISO(endDate);
 
+
+  // This is to show that if the trip dates are before todays date then the trip is completed
   if (isAfter(today, end)) {
-    return { label: '✅ Completed', color: '#27AE60' };
+    return { label: '✅ Completed', color: '#1ed369' };
   }
+
+  // This is to show that if the trip start date is today or in 1 day then it will come up that the trip is starting today or tomorrow
   if (isBefore(today, start)) {
     const days = differenceInDays(start, today);
-    if (days === 0) return { label: '🚀 Starts today!', color: '#E67E22' };
-    if (days === 1) return { label: '✈️ Starts tomorrow', color: '#E67E22' };
+    if (days === 0) return { label: 'Starts today!', color: '#E67E22' };
+    if (days === 1) return { label: 'Starts tomorrow', color: '#E67E22' };
     return { label: `📅 Starts in ${days} days`, color: '#2E86C1' };
   }
   
+  // This is to show that if the trip end date is today or in 1 day then it will come up that the trip is ending today or tomorrow
   const daysLeft = differenceInDays(end, today);
-  if (daysLeft === 0) return { label: '⏰ Ends today!', color: '#E74C3C' };
-  if (daysLeft === 1) return { label: '🌅 Ends tomorrow', color: '#E74C3C' };
+  if (daysLeft === 0) return { label: 'Ends today!', color: '#E74C3C' };
+  if (daysLeft === 1) return { label: 'Ends tomorrow', color: '#E74C3C' };
   return { label: `🗓 ${daysLeft} days left`, color: '#8E44AD' };
 }
 
-
+// This shows a mini progress bar on the trip
 function MiniProgress({ pct, color }: { pct: number; color: string }) {
   return (
     <View style={prog.track}>
@@ -49,7 +54,7 @@ export default function TripsScreen() {
   const router     = useRouter();
   const { colors } = useTheme();
 
-
+// This shows a progress bar of the activities completed on the trip 
   const [completionMap, setCompletionMap] = useState<Record<number, { done: number; total: number }>>({});
 
   useFocusEffect(useCallback(() => {
@@ -59,12 +64,12 @@ export default function TripsScreen() {
     for (const a of acts) {
       if (!map[a.tripId]) map[a.tripId] = { done: 0, total: 0 };
       map[a.tripId].total++;
-      if (a.completed === 1) map[a.tripId].done++;
+      if (a.completed) map[a.tripId].done++;
     }
     setCompletionMap(map);
   })();
 }, [trips]));
-
+// This shows if the user has no trips added
   return (
     <View style={[styles.container, { backgroundColor: colors.background }]}>
       {trips.length === 0 ? (
@@ -85,6 +90,7 @@ export default function TripsScreen() {
             const completion = completionMap[item.id] ?? { done: 0, total: 0 };
             const pct        = completion.total > 0 ? completion.done / completion.total : 0;
 
+            // This is how the trips are displayed 
             return (
               <TouchableOpacity
                 style={[styles.card, { backgroundColor: colors.card }]}
@@ -99,7 +105,7 @@ export default function TripsScreen() {
                   📍 {item.destination}
                 </Text>
                 <Text style={{ color: colors.subtext, marginBottom: 8 }}>
-                  {format(new Date(item.startDate), 'dd MMM')} →{' '}
+                  {format(new Date(item.startDate), 'dd MMM')} - {' '}
                   {format(new Date(item.endDate), 'dd MMM yyyy')}
                 </Text>
 
@@ -109,7 +115,7 @@ export default function TripsScreen() {
 
                 {completion.total > 0 && (
                   <View style={styles.completionRow}>
-                    <MiniProgress pct={pct} color={pct === 1 ? '#27AE60' : colors.accent} />
+                    <MiniProgress pct={pct} color={pct === 1 ? '#1ed369' : colors.accent} />
                     <Text style={[styles.completionLabel, { color: colors.subtext }]}>
                       {completion.done}/{completion.total} activities done
                     </Text>
@@ -121,6 +127,7 @@ export default function TripsScreen() {
         />
       )}
 
+      {/* This is the button that allows the user to add a trip */}
       <TouchableOpacity
         style={[styles.fab, { backgroundColor: colors.primary }]}
         onPress={() => router.push('/trip/add')}
@@ -138,7 +145,7 @@ const styles = StyleSheet.create({
   emptyIcon:       { fontSize: 48, marginBottom: 12 },
   emptyText:       { fontSize: 18, fontWeight: '700', marginBottom: 4 },
   emptySubtext:    { fontSize: 14 },
-  card:            { borderRadius: 14, padding: 16, marginBottom: 12,
+  card:            { borderRadius: 14, padding: 16, marginTop: 25,
                      shadowColor: '#000', shadowOpacity: .08,
                      shadowRadius: 6, elevation: 2 },
   tripName:        { fontSize: 18, fontWeight: '700', marginBottom: 4 },

@@ -70,15 +70,16 @@ export default function EditActivityScreen() {
     })();
   }, [actId]);
 
+  // This calculates the duration between start and end date
   const startISO = `${startDate}T${startTime}:00`;
   const endISO   = `${endDate}T${endTime}:00`;
   const duration = calcDuration(startISO, endISO);
 
   const save = async () => {
-    if (!title.trim()) { setError('Activity title is required.'); return; }
-    if (!categoryId)   { setError('Please select a category.'); return; }
+    if (!title.trim()) { setError('Activity title is required.'); return; } // This shows an error if the user doesn't include a title for the activity
+    if (!categoryId)   { setError('Please select a category.'); return; } // This shows and error if the user doesn't pick a category
     const mins = differenceInMinutes(parseISO(endISO), parseISO(startISO));
-    if (mins <= 0) { setError('End time must be after start time.'); return; }
+    if (mins <= 0) { setError('End time must be after start time.'); return; } // This shows an error if the end time is before the start time
     await db.update(activities).set({
       title: title.trim(), startTime: startISO, endTime: endISO,
       count: Number(count) || 1, notes: notes.trim() || null,
@@ -87,6 +88,7 @@ export default function EditActivityScreen() {
     router.back();
   };
 
+  // This makes sure that the user is certain about deleting an activity
   const handleDelete = () => {
     Alert.alert('Delete Activity', 'Are you sure you want to delete this activity?', [
       { text: 'Cancel', style: 'cancel' },

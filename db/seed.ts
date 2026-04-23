@@ -1,11 +1,24 @@
 import { db } from './client';
 import { users, categories, trips, activities, targets } from './schema';
 import { eq } from 'drizzle-orm';
-import { format, subDays } from 'date-fns';
+import { format, subDays, addDays } from 'date-fns';
 
+function hashPassword(pw: string) {
+  let hash = 0;
+  for (let i = 0; i < pw.length; i++) {
+    hash = ((hash << 5) - hash) + pw.charCodeAt(i);
+    hash |= 0;
+  }
+  return String(Math.abs(hash));
+}
 
 function dt(daysAgo: number, time: string): string {
   const d = subDays(new Date(), daysAgo);
+  return `${format(d, 'yyyy-MM-dd')}T${time}:00`;
+}
+
+function dtFuture(daysAhead: number, time: string): string {
+  const d = addDays(new Date(), daysAhead);
   return `${format(d, 'yyyy-MM-dd')}T${time}:00`;
 }
 
@@ -18,288 +31,176 @@ export async function seedIfEmpty() {
 
   const now = new Date().toISOString();
 
- 
+  // Users
   await db.insert(users).values([
-    { email: 'demo@holiplan.app', passwordHash: 'demo123hash',
-      displayName: 'Demo User', createdAt: now },
+    { email: 'mary@gmail.com', passwordHash: hashPassword('demo123'),
+      displayName: 'Mary', createdAt: now },
   ]);
-
   const insertedUser = await db.select().from(users)
-    .where(eq(users.email, 'demo@holiplan.app'));
+    .where(eq(users.email, 'mary@gmail.com'));
   const demoUserId = insertedUser[0].id;
 
-
+  // Categories
   await db.insert(categories).values([
-    { name: 'Sightseeing', color: '#E74C3C', icon: '🏛️' },
-    { name: 'Outdoor',     color: '#27AE60', icon: '🥾' },
-    { name: 'Food & Drink',color: '#F39C12', icon: '🍽️' },
-    { name: 'Transport',   color: '#2980B9', icon: '🚗' },
+    { name: 'Sightseeing', color: '#eb1177', icon: '🏛️' },
     { name: 'Relaxation',  color: '#8E44AD', icon: '🏖️' },
+    { name: 'Outdoor/Sport', color: '#2980B9', icon: '☀️' },
+    { name: 'Food & Drink',color: '#F1C40F', icon: '🍽️' },
+    { name: 'Transport',   color: '#1ed369', icon: '🚗' },
   ]);
 
 
+  const insertedCats = await db.select().from(categories);
+  const cat = Object.fromEntries(insertedCats.map(c => [c.name, c.id]));
+  const sight    = cat['Sightseeing'];
+  const outdoor  = cat['Outdoor'];
+  const food     = cat['Food & Drink'];
+  const transport = cat['Transport'];
+  const relax    = cat['Relaxation'];
+
+  // Trips
   await db.insert(trips).values([
-    {
-      userId: demoUserId,
-      name: 'Majorca Sunshine',
+    { userId: demoUserId, name: 'Majorca Sunshine',
       destination: 'Majorca, Spain',
       startDate: format(subDays(new Date(), 60), 'yyyy-MM-dd'),
       endDate:   format(subDays(new Date(), 53), 'yyyy-MM-dd'),
-      notes: 'Family summer holiday',
-      createdAt: now,
-    },
-    {
-      userId: demoUserId,
-      name: 'Alicante Getaway',
+      notes: 'Family summer holiday', createdAt: now },
+    { userId: demoUserId, name: 'Alicante Getaway',
       destination: 'Alicante, Spain',
       startDate: format(subDays(new Date(), 40), 'yyyy-MM-dd'),
       endDate:   format(subDays(new Date(), 35), 'yyyy-MM-dd'),
-      notes: 'Long weekend break',
-      createdAt: now,
-    },
-    {
-      userId: demoUserId,
-      name: 'Benalmádena Break',
+      notes: 'Long weekend break', createdAt: now },
+    { userId: demoUserId, name: 'Benalmádena Break',
       destination: 'Benalmádena, Spain',
       startDate: format(subDays(new Date(), 20), 'yyyy-MM-dd'),
       endDate:   format(subDays(new Date(), 16), 'yyyy-MM-dd'),
-      notes: 'Short break with friends',
-      createdAt: now,
-    },
-    {
-      userId: demoUserId,
-      name: 'London City Trip',
+      notes: 'Short break with friends', createdAt: now },
+    { userId: demoUserId, name: 'London City Trip',
       destination: 'London, UK',
-      startDate: format(subDays(new Date(), -7), 'yyyy-MM-dd'),  // upcoming
-      endDate:   format(subDays(new Date(), -1), 'yyyy-MM-dd'),
-      notes: 'City break, lots planned!',
-      createdAt: now,
-    },
+      startDate: format(addDays(new Date(), 2), 'yyyy-MM-dd'),
+      endDate:   format(addDays(new Date(), 8), 'yyyy-MM-dd'),
+      notes: 'City break', createdAt: now },
   ]);
 
-  
   const insertedTrips = await db.select().from(trips)
     .where(eq(trips.userId, demoUserId));
   const [majorca, alicante, benalmadena, london] = insertedTrips;
 
-
-
-  
+  // Activities for Majorca
   await db.insert(activities).values([
-    {
-      tripId: majorca.id, categoryId: 1,
-      title: 'Palma Cathedral visit',
+    { tripId: majorca.id, categoryId: sight,     title: 'Palma Cathedral visit',
       startTime: dt(59, '09:00'), endTime: dt(59, '11:00'),
-      count: 1, completed: 1, notes: 'Stunning architecture', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 2,
-      title: 'Snorkelling at Cala Mondragó',
+      count: 1, completed: 1, notes: 'Fab architecture', createdAt: now },
+    { tripId: majorca.id, categoryId: outdoor,   title: 'Snorkelling at Cala Mondragó',
       startTime: dt(58, '10:30'), endTime: dt(58, '13:30'),
-      count: 1, completed: 1, notes: 'Crystal clear water', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 3,
-      title: 'Tapas night in Palma',
+      count: 1, completed: 1, notes: 'Crystal clear water', createdAt: now },
+    { tripId: majorca.id, categoryId: food,      title: 'Tapas night in Palma',
       startTime: dt(58, '19:00'), endTime: dt(58, '21:30'),
-      count: 1, completed: 1, notes: 'Amazing local food', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 4,
-      title: 'Hire car drive to Formentor',
+      count: 1, completed: 1, notes: 'Such interesting choice of local food', createdAt: now },
+    { tripId: majorca.id, categoryId: transport, title: 'Hire car drive to Formentor',
       startTime: dt(57, '09:00'), endTime: dt(57, '10:30'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 5,
-      title: 'Beach day at Alcudia',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: majorca.id, categoryId: relax,     title: 'Beach day at Alcudia',
       startTime: dt(57, '11:00'), endTime: dt(57, '16:00'),
-      count: 1, completed: 1, notes: 'Best beach on the island', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 2,
-      title: 'Serra de Tramuntana hike',
+      count: 1, completed: 1, notes: 'Lovely beach', createdAt: now },
+    { tripId: majorca.id, categoryId: outdoor,   title: 'Serra de Tramuntana hike',
       startTime: dt(56, '08:00'), endTime: dt(56, '12:00'),
-      count: 1, completed: 1, notes: 'Tough but worth it', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 5,
-      title: 'Boat trip to Sa Dragonera',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: majorca.id, categoryId: relax,     title: 'Boat trip to Sa Dragonera',
       startTime: dt(55, '10:00'), endTime: dt(55, '13:00'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 3,
-      title: 'Local market visit',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: majorca.id, categoryId: food,      title: 'Local market visit',
       startTime: dt(54, '09:30'), endTime: dt(54, '10:30'),
-      count: 1, completed: 1, notes: 'Great fresh produce', createdAt: now,
-    },
+      count: 1, completed: 1, notes: 'Nice selection', createdAt: now },
   ]);
 
-
+  // Activities for Alicante
   await db.insert(activities).values([
-    {
-      tripId: alicante.id, categoryId: 1,
-      title: 'Santa Bárbara Castle',
+    { tripId: alicante.id, categoryId: sight,     title: 'Santa Bárbara Castle',
       startTime: dt(39, '10:00'), endTime: dt(39, '11:30'),
-      count: 1, completed: 1, notes: 'Great views over the city', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 4,
-      title: 'Tabarca Island ferry',
+      count: 1, completed: 1, notes: 'Lovely view of the city', createdAt: now },
+    { tripId: alicante.id, categoryId: transport, title: 'Tabarca Island ferry',
       startTime: dt(38, '09:30'), endTime: dt(38, '10:30'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 2,
-      title: 'Tabarca snorkelling',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: alicante.id, categoryId: outdoor,   title: 'Tabarca snorkelling',
       startTime: dt(38, '11:00'), endTime: dt(38, '13:30'),
-      count: 1, completed: 1, notes: 'Incredible marine life', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 3,
-      title: 'Mercado Central food tour',
+      count: 1, completed: 1, notes: 'Great experience', createdAt: now },
+    { tripId: alicante.id, categoryId: food,      title: 'Mercado Central food tour',
       startTime: dt(37, '11:00'), endTime: dt(37, '12:30'),
-      count: 1, completed: 1, notes: 'Try the fresh seafood', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 5,
-      title: 'Postiguet Beach afternoon',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: alicante.id, categoryId: relax,     title: 'Postiguet Beach afternoon',
       startTime: dt(37, '14:00'), endTime: dt(37, '18:00'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 3,
-      title: 'El Barrio tapas crawl',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: alicante.id, categoryId: food,      title: 'El Barrio tapas crawl',
       startTime: dt(36, '20:00'), endTime: dt(36, '23:00'),
-      count: 1, completed: 1, notes: 'Great atmosphere', createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: 2,
-      title: 'Cabo de las Huertas walk',
+      count: 1, completed: 1, notes: 'Great atmosphere', createdAt: now },
+    { tripId: alicante.id, categoryId: outdoor,   title: 'Cabo de las Huertas walk',
       startTime: dt(35, '09:00'), endTime: dt(35, '10:15'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
+      count: 1, completed: 1, notes: '', createdAt: now },
   ]);
 
-
+  // Activities for Benalmádena
   await db.insert(activities).values([
-    {
-      tripId: benalmadena.id, categoryId: 1,
-      title: 'Benalmádena Pueblo walk',
+    { tripId: benalmadena.id, categoryId: sight,   title: 'Benalmádena Pueblo walk',
       startTime: dt(19, '10:00'), endTime: dt(19, '11:30'),
-      count: 1, completed: 1, notes: 'Charming white village', createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: 2,
-      title: 'Teleférico cable car',
+      count: 1, completed: 1, notes: 'Lovely little village but very high up', createdAt: now },
+    { tripId: benalmadena.id, categoryId: outdoor, title: 'Teleférico cable car',
       startTime: dt(19, '14:00'), endTime: dt(19, '16:00'),
-      count: 1, completed: 1, notes: 'Amazing views of the coast', createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: 5,
-      title: 'Puerto Marina evening',
+      count: 1, completed: 1, notes: 'Amazing views', createdAt: now },
+    { tripId: benalmadena.id, categoryId: relax,   title: 'Puerto Marina evening',
       startTime: dt(18, '19:00'), endTime: dt(18, '21:30'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: 1,
-      title: 'Selwo Marina visit',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: benalmadena.id, categoryId: sight,   title: 'Selwo Marina visit',
       startTime: dt(18, '10:00'), endTime: dt(18, '13:00'),
-      count: 1, completed: 1, notes: 'Kids loved it', createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: 5,
-      title: 'Beach day at Arroyo',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: benalmadena.id, categoryId: relax,   title: 'Beach day at Arroyo',
       startTime: dt(17, '10:00'), endTime: dt(17, '15:00'),
-      count: 1, completed: 1, notes: '', createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: 3,
-      title: 'Seafood dinner',
+      count: 1, completed: 1, notes: '', createdAt: now },
+    { tripId: benalmadena.id, categoryId: food,    title: 'Seafood dinner',
       startTime: dt(16, '19:30'), endTime: dt(16, '21:30'),
-      count: 1, completed: 1, notes: 'Best calamari ever', createdAt: now,
-    },
+      count: 1, completed: 1, notes: 'Really nice Paella', createdAt: now },
   ]);
 
-
+  // Activities for London 
   await db.insert(activities).values([
-    {
-      tripId: london.id, categoryId: 1,
-      title: 'Tower of London',
-      startTime: dt(-7, '09:30'), endTime: dt(-7, '12:30'),
-      count: 1, completed: 0, notes: 'Book tickets in advance', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 3,
-      title: 'Borough Market food tour',
-      startTime: dt(-7, '13:00'), endTime: dt(-7, '15:00'),
-      count: 1, completed: 0, notes: '', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 2,
-      title: 'Hyde Park walk',
-      startTime: dt(-6, '10:00'), endTime: dt(-6, '11:30'),
-      count: 1, completed: 0, notes: '', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 1,
-      title: 'Tate Modern',
-      startTime: dt(-6, '13:00'), endTime: dt(-6, '15:30'),
-      count: 1, completed: 0, notes: 'Free entry', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 5,
-      title: 'Thames river cruise',
-      startTime: dt(-5, '14:00'), endTime: dt(-5, '15:30'),
-      count: 1, completed: 0, notes: '', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 1,
-      title: 'West End show',
-      startTime: dt(-5, '19:30'), endTime: dt(-5, '22:00'),
-      count: 1, completed: 0, notes: 'Get tickets early', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 2,
-      title: 'Notting Hill explore',
-      startTime: dt(-4, '11:00'), endTime: dt(-4, '12:15'),
-      count: 1, completed: 0, notes: '', createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: 3,
-      title: 'Afternoon tea',
-      startTime: dt(-4, '14:00'), endTime: dt(-4, '15:30'),
-      count: 1, completed: 0, notes: 'Very British!', createdAt: now,
-    },
+    { tripId: london.id, categoryId: sight,   title: 'Tower of London',
+      startTime: dt(-7, '09:30'), endTime: dtFuture(2, '12:30'),
+      count: 1, completed: 0, notes: 'Book tickets in advance', createdAt: now },
+    { tripId: london.id, categoryId: food,    title: 'Borough Market food tour',
+      startTime: dt(-7, '13:00'), endTime: dtFuture(2, '15:00'),
+      count: 1, completed: 0, notes: '', createdAt: now },
+    { tripId: london.id, categoryId: outdoor, title: 'Hyde Park walk',
+      startTime: dt(-6, '10:00'), endTime: dtFuture(3, '11:30'),
+      count: 1, completed: 0, notes: '', createdAt: now },
+    { tripId: london.id, categoryId: sight,   title: 'Tate Modern',
+      startTime: dt(-6, '13:00'), endTime: dtFuture(3, '15:30'),
+      count: 1, completed: 0, notes: 'Free entry', createdAt: now },
+    { tripId: london.id, categoryId: relax,   title: 'Thames river cruise',
+      startTime: dt(-5, '14:00'), endTime: dtFuture(4, '15:30'),
+      count: 1, completed: 0, notes: '', createdAt: now },
+    { tripId: london.id, categoryId: sight,   title: 'West End show',
+      startTime: dt(-5, '19:30'), endTime: dtFuture(4, '22:00'),
+      count: 1, completed: 0, notes: 'Get tickets early', createdAt: now },
+    { tripId: london.id, categoryId: outdoor, title: 'Notting Hill explore',
+      startTime: dt(-4, '11:00'), endTime: dtFuture(5, '12:15'),
+      count: 1, completed: 0, notes: '', createdAt: now },
+    { tripId: london.id, categoryId: food,    title: 'Afternoon tea',
+      startTime: dt(-4, '14:00'), endTime: dtFuture(5, '15:30'),
+      count: 1, completed: 0, notes: '', createdAt: now },
   ]);
 
+  // Targets
   await db.insert(targets).values([
-    {
-      tripId: majorca.id, categoryId: null,
-      period: 'weekly', metric: 'duration',
-      targetValue: 600, createdAt: now,
-    },
-    {
-      tripId: majorca.id, categoryId: 1,
-      period: 'weekly', metric: 'count',
-      targetValue: 3, createdAt: now,
-    },
-    {
-      tripId: alicante.id, categoryId: null,
-      period: 'daily', metric: 'duration',
-      targetValue: 180, createdAt: now,
-    },
-    {
-      tripId: benalmadena.id, categoryId: null,
-      period: 'weekly', metric: 'duration',
-      targetValue: 480, createdAt: now,
-    },
-    {
-      tripId: london.id, categoryId: null,
-      period: 'daily', metric: 'count',
-      targetValue: 2, createdAt: now,
-    },
+    { tripId: majorca.id,     categoryId: null,  period: 'weekly', metric: 'duration',
+      targetValue: 600, createdAt: now },
+    { tripId: majorca.id,     categoryId: sight, period: 'weekly', metric: 'count',
+      targetValue: 3,   createdAt: now },
+    { tripId: alicante.id,    categoryId: null,  period: 'daily',  metric: 'duration',
+      targetValue: 180, createdAt: now },
+    { tripId: benalmadena.id, categoryId: null,  period: 'weekly', metric: 'duration',
+      targetValue: 480, createdAt: now },
+    { tripId: london.id,      categoryId: null,  period: 'daily',  metric: 'count',
+      targetValue: 2,   createdAt: now },
   ]);
 
   console.log('SEED COMPLETE');

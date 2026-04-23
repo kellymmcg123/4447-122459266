@@ -42,16 +42,21 @@ export default function AddActivityScreen() {
     db.select().from(categories).then(setCatList);
   }, []);
 
+  // This calculates the duration between the start and end dates
   const startISO = `${startDate}T${startTime}:00`;
   const endISO   = `${endDate}T${endTime}:00`;
   const duration = calcDuration(startISO, endISO);
 
   const save = async () => {
+    // This shows an error if the user doesn't give the activity a title
     if (!title.trim()) { setError('Activity title is required.'); return; }
+    // This shows an error if the user doesn't pick a category
     if (!categoryId)   { setError('Please select a category.'); return; }
+    // This shows an error if the user doesn't put in a start or end date and time
     if (!startDate || !startTime) { setError('Please enter a start date and time.'); return; }
     if (!endDate || !endTime)     { setError('Please enter an end date and time.'); return; }
     const mins = differenceInMinutes(parseISO(endISO), parseISO(startISO));
+    // This shows an error if the user puts the end time before the start time
     if (mins <= 0) { setError('End time must be after start time.'); return; }
     await db.insert(activities).values({
       tripId: Number(tripId), categoryId,

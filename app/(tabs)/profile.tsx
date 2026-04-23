@@ -31,6 +31,7 @@ export default function ProfileScreen() {
   const { colors, theme, toggleTheme }                 = useTheme();
   const [exporting, setExporting]                      = useState(false);
 
+  // This makes sure that the user doesn't log out by mistake and is actually sure they want to log out.
   const handleLogout = () => {
     Alert.alert('Log Out', 'Are you sure you want to log out?', [
       { text: 'Cancel', style: 'cancel' },
@@ -38,6 +39,7 @@ export default function ProfileScreen() {
     ]);
   };
 
+  // This makes sure that the user doesn't delete their account by mistake and actually want to delete it or go back
   const handleDelete = () => {
     Alert.alert(
       'Delete Account',
@@ -49,6 +51,7 @@ export default function ProfileScreen() {
     );
   };
 
+  // This allows the user to export all their activities via a spreadsheet 
   const handleExportCSV = async () => {
     try {
       setExporting(true);
@@ -121,7 +124,7 @@ export default function ProfileScreen() {
     <ScrollView style={[styles.container, { backgroundColor: colors.background }]}>
       <Text style={[styles.title, { color: colors.text }]}>Profile 👤</Text>
 
-      {/* Account info */}
+      {/* This displays the name of the user to make it more personal */}
       <View style={[styles.section, { backgroundColor: colors.card }]}>
         <Text style={[styles.sectionTitle, { color: colors.subtext }]}>ACCOUNT</Text>
         <View style={styles.row}>
@@ -132,6 +135,7 @@ export default function ProfileScreen() {
         </View>
       </View>
 
+      {/* This section allows the user to create new categories */}
       <View style={[styles.section, { backgroundColor: colors.card }]}>
         <Text style={[styles.sectionTitle, { color: colors.subtext }]}>MANAGE</Text>
         <TouchableOpacity
@@ -139,10 +143,11 @@ export default function ProfileScreen() {
           onPress={() => router.push('/categories')}
           accessibilityLabel="Manage categories"
         >
-          <Text style={styles.btnText}>🏷️  Manage Categories</Text>
+          <Text style={styles.btnText}>Manage Categories</Text>
         </TouchableOpacity>
       </View>
 
+    {/* This section is what the user actually sees that allows them to export their activities as a spreadsheet */}
       <View style={[styles.section, { backgroundColor: colors.card }]}>
         <Text style={[styles.sectionTitle, { color: colors.subtext }]}>DATA</Text>
         <Text style={[styles.exportDesc, { color: colors.subtext }]}>
@@ -156,11 +161,12 @@ export default function ProfileScreen() {
         >
           {exporting
             ? <ActivityIndicator color="#fff" />
-            : <Text style={styles.btnText}>📥  Export Activities (CSV)</Text>
+            : <Text style={styles.btnText}>Export Activities (CSV)</Text>
           }
         </TouchableOpacity>
       </View>
 
+      {/* This allows the user to change between light and dark mode */}
       <View style={[styles.section, { backgroundColor: colors.card }]}>
         <Text style={[styles.sectionTitle, { color: colors.subtext }]}>APPEARANCE</Text>
         <TouchableOpacity
@@ -200,7 +206,7 @@ export default function ProfileScreen() {
 
 const styles = StyleSheet.create({
   container:    { flex: 1, padding: 16 },
-  title:        { fontSize: 24, fontWeight: '700', marginBottom: 20 },
+  title:        { fontSize: 24, fontWeight: '700', marginTop: 30 },
   section:      { borderRadius: 12, padding: 16, marginBottom: 16,
                   shadowColor: '#000', shadowOpacity: 0.05, shadowRadius: 6, elevation: 1 },
   sectionTitle: { fontSize: 11, fontWeight: '700', letterSpacing: 1, marginBottom: 12 },
@@ -213,7 +219,7 @@ const styles = StyleSheet.create({
   toggleKnobOn: { alignSelf: 'flex-end' },
   exportDesc:   { fontSize: 13, marginBottom: 10, lineHeight: 18 },
   btn:          { borderRadius: 10, padding: 14, alignItems: 'center', marginTop: 8 },
-  exportBtn:    { backgroundColor: '#27AE60' },
+  exportBtn:    { backgroundColor: '#1ed369' },
   btnDisabled:  { opacity: 0.6 },
   dangerBtn:    { backgroundColor: '#C0392B' },
   btnText:      { color: '#fff', fontSize: 15, fontWeight: '600' },

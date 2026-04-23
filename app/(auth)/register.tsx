@@ -21,10 +21,12 @@ export default function RegisterScreen() {
       setError('All fields are required.');
       return;
     }
+    // This will show an error message if the passwords don't match
     if (password !== confirm) {
       setError('Passwords do not match.');
       return;
     }
+    // This will show an error message if the password length is less than 6 characters
     if (password.length < 6) {
       setError('Password must be at least 6 characters.');
       return;
@@ -33,6 +35,7 @@ export default function RegisterScreen() {
     setError('');
     const success = await register(email.trim(), password, name.trim());
     setLoading(false);
+    // This will show an error message if someone tries registering with an email that is already registered.
     if (!success) {
       setError('An account with this email already exists.');
     }
@@ -43,6 +46,7 @@ export default function RegisterScreen() {
       contentContainerStyle={[styles.container, { backgroundColor: colors.background }]}
       keyboardShouldPersistTaps="handled"
     >
+      {/* Like the login page this will make the register page look more appealing with the plane emoji logo and the Holiplan name underneath */}
       <View style={styles.header}>
         <Text style={styles.logo}>✈️</Text>
         <Text style={[styles.title, { color: colors.primary }]}>Holiplan</Text>
@@ -94,7 +98,8 @@ export default function RegisterScreen() {
             : <Text style={styles.btnText}>Create Account</Text>
           }
         </TouchableOpacity>
-
+        
+        {/* This will bring the user back to the login page if they already have an account */}
         <TouchableOpacity
           style={styles.linkBtn}
           onPress={() => router.push('/(auth)/login')}

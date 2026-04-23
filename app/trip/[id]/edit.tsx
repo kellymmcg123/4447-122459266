@@ -37,6 +37,7 @@ export default function EditTripScreen() {
     })();
   }, [id]);
 
+  // This shows an error if the user doesn't put in all three name, destination and dates
   const save = async () => {
     if (!name.trim() || !destination.trim() || !startDate || !endDate) {
       setError('Name, destination, and dates are required.');
@@ -52,6 +53,7 @@ export default function EditTripScreen() {
     router.back();
   };
 
+  // This makes sure that the user definitely wants to delete the whole trip and all information associated with it
   const handleDelete = () => {
     Alert.alert('Delete Trip', 'This will delete the trip and all its activities. Are you sure?', [
       { text: 'Cancel', style: 'cancel' },
@@ -76,11 +78,11 @@ export default function EditTripScreen() {
         value={name} onChangeText={setName} />
       <FormField label="Destination" placeholder="e.g. Rome, Italy"
         value={destination} onChangeText={setDest} />
-      <FormField label="Start date (YYYY-MM-DD)" placeholder="2025-06-01"
+      <FormField label="Start date (YYYY-MM-DD)" placeholder="2026-06-01"
         value={startDate} onChangeText={setStart} />
-      <FormField label="End date (YYYY-MM-DD)" placeholder="2025-06-14"
+      <FormField label="End date (YYYY-MM-DD)" placeholder="2026-06-14"
         value={endDate} onChangeText={setEnd} />
-      <FormField label="Notes (optional)" placeholder="Any notes..."
+      <FormField label="Notes (optional)" placeholder="Any notes"
         value={notes} onChangeText={setNotes} multiline />
 
       <TouchableOpacity

@@ -35,7 +35,7 @@ export const activities = sqliteTable('activities', {
   endTime:     text('end_time').notNull(),    
   count:       integer('count').notNull().default(1),
   notes:       text('notes'),
-  completed:   integer('completed').notNull().default(0), 
+  completed: integer('completed').notNull().default(0),
   createdAt:   text('created_at').notNull(),
 });
 
